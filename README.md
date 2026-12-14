@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/gedamianakos/raid-life-map-controller/releases/latest/download/raid-life-map-controller-modern.apk"><img src="assets/btn-modern.svg" alt="Download Modern" width="380"></a>
+  <a href="https://github.com/gedamianakos/raid-life-map-controller/releases/latest/download/raid-life-map-controller-full.apk"><img src="assets/btn-full.svg" alt="Download Full" width="380"></a>
   &nbsp;
   <a href="https://github.com/gedamianakos/raid-life-map-controller/releases/latest/download/raid-life-map-controller-lite.apk"><img src="assets/btn-lite.svg" alt="Download Lite" width="380"></a>
 </p>
@@ -15,7 +15,7 @@
 
 The Android app turns the controller's Bluetooth signals into touches on your map and roadbook apps.
 
-| | Modern | Lite |
+| | Full | Lite |
 |---|---|---|
 | Setup screen | Material design, launch animation, turn-off button | Plain, simple |
 | Size | about 24 MB | about 3 MB |
