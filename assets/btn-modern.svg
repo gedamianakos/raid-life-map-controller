@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="76" viewBox="0 0 420 76">
+<defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3ddc84"/><stop offset="1" stop-color="#7cf0b0"/></linearGradient></defs>
+<rect x="1" y="1" width="418" height="74" rx="37" fill="url(#b)" stroke="#3ddc84" stroke-width="2"/>
+<circle cx="38" cy="38" r="26" fill="#06180f"/>
+<path d="M38 26v17m0 0l-8-8m8 8l8-8M29 50h18" fill="none" stroke="#3ddc84" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82" y="36" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="23" font-weight="700" fill="#06180f">Download Modern</text>
+<text x="82" y="57" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" fill="#06180f" fill-opacity=".75">Recommended  ·  24 MB</text>
+<path d="M376 28l10 10-10 10" fill="none" stroke="#06180f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"/>
+</svg>
