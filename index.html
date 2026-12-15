@@ -211,6 +211,7 @@
 
   @media (max-width:720px) {
     .stage { aspect-ratio:auto; display:flex; flex-direction:column; width:min(100%, clamp(280px, 90vw, 500px)); margin-inline:auto; }
+    .stage::before { opacity:0 !important; }                                       /* hide the grid on mobile */
     .stage svg { position:static; height:auto; aspect-ratio:680 / 800; width:100%; }          /* scales with viewport, maintains aspect ratio */
     .leader { display:none !important; }                                           /* no lines on mobile */
     .tip { position:static; width:calc(100% - 28px); min-width:0; max-width:none; margin:14px; transform:none; opacity:1; padding:clamp(12px,1.6vw,20px) clamp(14px,1.8vw,24px); background:var(--surface); border:1px solid var(--line); border-radius:18px; }
@@ -221,7 +222,6 @@
     .tip:not(.show) .row { display:none; }
     .tip.show .row { display:grid; }
     .stage { overflow:visible; }
-    .stage svg [data-part] { stroke:var(--accent) !important; stroke-opacity:0.25; stroke-width:0.6px; }  /* outline the parts so they're not transparent */
   }
 
   /* placed in the live page: the drawing breaks out of the 960px column, the intro stays in it */
