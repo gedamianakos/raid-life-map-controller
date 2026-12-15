@@ -170,12 +170,12 @@
            box-shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 20px 50px -20px rgba(0,0,0,.6);
            -webkit-mask-image:radial-gradient(circle, #000 85%, transparent 100%);
                    mask-image:radial-gradient(circle, #000 85%, transparent 100%); }
-  .stage::before { content:""; position:absolute; inset:0; pointer-events:none; z-index:1;           /* the blueprint grid, 40 units apart like the drawing */
+  .stage::before { content:""; position:absolute; inset:0; pointer-events:none; z-index:0;           /* the blueprint grid, 40 units apart like the drawing */
            background-image:linear-gradient(rgba(140,220,180,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(140,220,180,.08) 1px, transparent 1px);
            background-size:calc(100% * 40 / 1240) calc(100% * 40 / 800);
            -webkit-mask-image:radial-gradient(62% 85% at 30% 50%, #000 25%, transparent 100%);
                    mask-image:radial-gradient(62% 85% at 30% 50%, #000 25%, transparent 100%); }
-  .stage svg { position:absolute; inset:0; width:100%; height:100%; display:block; z-index:0; }
+  .stage svg { position:absolute; inset:0; width:100%; height:100%; display:block; z-index:1; }
 
   .ctl { cursor:pointer; outline:none; -webkit-tap-highlight-color:transparent; }
   .ctl .hit { fill:transparent; stroke:transparent; pointer-events:all; }
@@ -216,7 +216,7 @@
   @media (max-width:720px) {
     .stage { aspect-ratio:auto; display:flex; flex-direction:column; width:min(100%, clamp(280px, 90vw, 500px)); margin-inline:auto; }
     .stage::before { opacity:0.08 !important; }                                    /* dim the grid so parts show opaque */
-    .stage svg { position:static; height:auto; aspect-ratio:680 / 800; width:100%; }          /* scales with viewport, maintains aspect ratio */
+    .stage svg { position:relative; height:auto; aspect-ratio:680 / 800; width:100%; }          /* scales with viewport, maintains aspect ratio */
     .leader { display:none !important; }                                           /* no lines on mobile */
     .tip { position:static; width:calc(100% - 28px); min-width:0; max-width:none; margin:14px; transform:none; opacity:1; padding:12px 14px; background:var(--surface); border:1px solid var(--line); border-radius:18px; display:flex; flex-direction:column; }
     .tip.show { transform:none; }
