@@ -32,6 +32,33 @@
             -webkit-mask-image:radial-gradient(120% 90% at 50% 30%, #000 30%, transparent 85%);
                     mask-image:radial-gradient(120% 90% at 50% 30%, #000 30%, transparent 85%);
             animation:drift 60s ease-in-out infinite alternate; }
+
+  /* Background effect: one of four is chosen at random per visit (see the script at the end of the page) */
+  /* torchlight: a brighter copy of the contours is revealed around the cursor */
+  .bg .hot { position:absolute; inset:0; opacity:0; transition:opacity .5s ease;
+             -webkit-mask-image:radial-gradient(260px 260px at var(--mx,50%) var(--my,50%), #000 0%, rgba(0,0,0,.5) 45%, transparent 100%);
+                     mask-image:radial-gradient(260px 260px at var(--mx,50%) var(--my,50%), #000 0%, rgba(0,0,0,.5) 45%, transparent 100%); }
+  .bg .hot.on { opacity:1; }
+  .bg .hot svg { opacity:1; }
+  /* line: the contour under the pointer lights up along its whole length, with a slow start */
+  .bg.fx-line svg path.line { transition:stroke-opacity 1.6s cubic-bezier(.25,.1,.25,1); }
+  .bg.fx-line svg path.line.lit { transition:stroke-opacity .9s cubic-bezier(.45,0,.2,1); }
+  .bg.fx-line svg path.line.major.lit { stroke-opacity:.8; }
+  .bg.fx-line svg path.line.minor.lit { stroke-opacity:.5; }
+  .bg svg path.hit { stroke:transparent; stroke-width:10; pointer-events:stroke; fill:none; }
+  /* pulse and breathing: a wave of light travels out from the summits, with a soft halo */
+  .bg svg path.halo { stroke-opacity:0; stroke-linecap:round; animation-timing-function:ease-in-out; animation-iteration-count:infinite; animation-fill-mode:backwards; animation-delay:var(--delay,0s); }
+  .bg.fx-pulse svg path.line { animation:ring-pulse 13s ease-in-out infinite backwards; animation-delay:var(--delay,0s); }
+  .bg.fx-pulse svg path.halo { animation-name:bloom-pulse; animation-duration:13s; }
+  @keyframes ring-pulse { 0%, 32%, 100% { stroke-opacity:var(--base); } 12% { stroke-opacity:var(--peak); } }
+  @keyframes bloom-pulse { 0%, 34%, 100% { stroke-opacity:0; } 12% { stroke-opacity:var(--hp); } }
+  .bg.fx-breathing svg path.line { animation:ring-breath 10s ease-in-out infinite backwards; animation-delay:var(--delay,0s); }
+  .bg.fx-breathing svg path.halo { animation-name:bloom-breath; animation-duration:10s; }
+  @keyframes ring-breath { 0%, 100% { stroke-opacity:var(--base); } 36% { stroke-opacity:var(--peak); } }
+  @keyframes bloom-breath { 0%, 100% { stroke-opacity:0; } 36% { stroke-opacity:var(--hp); } }
+  /* The background fades in on load, so the contours are never seen at full brightness before the effect has set them up */
+  .bg { animation:bgin 2s ease-out backwards; }
+  @keyframes bgin { from { opacity:0; } }
   .bg::after { content:""; position:absolute; inset:0;
                background:linear-gradient(180deg, transparent 40%, var(--bg) 100%); }
   @keyframes drift { from { transform:scale(1.04) translate3d(0,0,0); } to { transform:scale(1.08) translate3d(-1.5%,1%,0); } }
@@ -234,5 +261,100 @@
     <a href="https://github.com/gedamianakos/raid-life-map-controller">GitHub</a>
   </footer>
 </main>
+<script>
+(() => {
+  const bg = document.querySelector('.bg'), svg = bg.querySelector('svg');
+  const canHover = matchMedia('(hover:hover)').matches;
+  const options = canHover ? ['torchlight', 'line', 'pulse', 'breathing'] : ['pulse', 'breathing'];
+  const fx = options[Math.floor(Math.random() * options.length)];
+  bg.classList.add('fx-' + fx);
+
+  const paths = [...svg.querySelectorAll('path')];
+  const lines = paths.filter(p => p.getAttribute('d').length > 200);
+  const isMajor = p => parseFloat(p.getAttribute('stroke-width')) >= 1.5;
+  const num = d => (d.match(/-?\d+(\.\d+)?/g) || []).map(Number);
+
+  // torchlight: a brighter copy of the contours around the cursor
+  function torchlight() {
+    const hot = document.createElement('div'); hot.className = 'hot';
+    const copy = svg.cloneNode(true);
+    copy.querySelectorAll('text').forEach(t => t.remove());
+    copy.querySelectorAll('path').forEach(p => p.setAttribute('stroke-opacity', isMajor(p) ? .95 : .5));
+    hot.appendChild(copy); svg.after(hot);
+    addEventListener('pointermove', e => {
+      hot.style.setProperty('--mx', e.clientX + 'px'); hot.style.setProperty('--my', e.clientY + 'px');
+      hot.classList.add('on');
+    }, { passive:true });
+    document.documentElement.addEventListener('pointerleave', () => hot.classList.remove('on'));
+  }
+
+  // line: the contour under the pointer lights up; a touched line always finishes its slow fade-in
+  function line() {
+    const hitOf = new Map();
+    lines.forEach(p => {
+      p.classList.add('line', isMajor(p) ? 'major' : 'minor');
+      const h = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      h.setAttribute('d', p.getAttribute('d')); h.setAttribute('class', 'hit');
+      svg.appendChild(h); hitOf.set(h, p);
+    });
+    const RISE = 900, state = new Map();
+    const light = p => {
+      let st = state.get(p);
+      if (st && st.timer) { clearTimeout(st.timer); st.timer = 0; }
+      if (!st) { state.set(p, { since: performance.now(), timer: 0 }); p.classList.add('lit'); }
+    };
+    const release = p => {
+      const st = state.get(p);
+      if (!st || st.timer) return;
+      st.timer = setTimeout(() => { p.classList.remove('lit'); state.delete(p); }, Math.max(0, RISE - (performance.now() - st.since)));
+    };
+    let current = null, timer = 0, x = 0, y = 0;
+    const update = () => {
+      timer = 0;
+      const hit = document.elementsFromPoint(x, y).find(el => hitOf.has(el));
+      const next = hit ? hitOf.get(hit) : null;
+      if (next === current) return;
+      if (current) release(current);
+      if (next) light(next);
+      current = next;
+    };
+    addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; if (!timer) timer = setTimeout(update, 50); }, { passive:true });
+    document.documentElement.addEventListener('pointerleave', () => { if (current) release(current); current = null; });
+  }
+
+  // pulse and breathing: a wave of light travels out from every summit, slowing down on the outer rings
+  function wave({ travel, slowing, rest, scaleGlow }) {
+    const origins = paths.filter(p => p.getAttribute('d').length < 40).map(p => { const [x, y] = num(p.getAttribute('d')); return [x, y + 8]; });
+    const dist = lines.map(p => {
+      const n = num(p.getAttribute('d')); let min = Infinity;
+      for (let i = 0; i + 1 < n.length; i += 2)
+        for (const [ox, oy] of origins) min = Math.min(min, Math.hypot(n[i] - ox, n[i + 1] - oy));
+      return min;
+    });
+    const far = Math.max(...dist);
+    lines.forEach((p, i) => {
+      const major = isMajor(p), delay = (travel * Math.pow(dist[i] / far, slowing)).toFixed(2) + 's';
+      const f = scaleGlow ? parseFloat(p.getAttribute('stroke-width')) / 1.7 : (major ? 1 : .7);
+      p.classList.add('line');
+      p.style.setProperty('--base', (p.getAttribute('stroke-opacity') * rest).toFixed(3));
+      p.style.setProperty('--peak', major ? 1 : .95);
+      p.style.setProperty('--delay', delay);
+      [[11, .07], [5, .16]].forEach(([w, a]) => {   // soft halo: wider translucent copies under the line, no blur filter
+        const h = p.cloneNode(); h.setAttribute('class', 'halo');
+        h.setAttribute('stroke-width', scaleGlow ? (w * f).toFixed(1) : w);
+        h.style.setProperty('--hp', (a * f).toFixed(3)); h.style.setProperty('--delay', delay);
+        p.before(h);
+      });
+    });
+  }
+
+  ({
+    torchlight,
+    line,
+    pulse: () => wave({ travel: 6.5, slowing: 1.6, rest: 1, scaleGlow: false }),
+    breathing: () => wave({ travel: 1.8, slowing: 1.3, rest: .4, scaleGlow: true }),
+  })[fx]();
+})();
+</script>
 </body>
 </html>
