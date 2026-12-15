@@ -13,7 +13,7 @@
   <a href="https://github.com/gedamianakos/raid-life-map-controller/releases">All versions</a>
 </p>
 
-The Android app turns the controller's Bluetooth signals into touches on your map and roadbook apps.
+The Android app lets you control your map and roadbook apps from the handlebar remote.
 
 | | Full | Lite |
 |---|---|---|
