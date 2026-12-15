@@ -167,13 +167,15 @@
   .stage { position:relative; aspect-ratio:1240 / 800; border-radius:var(--radius); overflow:hidden;
            background:radial-gradient(520px 440px at 27% 52%, rgba(61,220,132,.10), transparent 70%), var(--surface);
            border:1px solid var(--line); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
-           box-shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 20px 50px -20px rgba(0,0,0,.6); }
-  .stage::before { content:""; position:absolute; inset:0; pointer-events:none;           /* the blueprint grid, 40 units apart like the drawing */
+           box-shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 20px 50px -20px rgba(0,0,0,.6);
+           -webkit-mask-image:radial-gradient(circle, #000 85%, transparent 100%);
+                   mask-image:radial-gradient(circle, #000 85%, transparent 100%); }
+  .stage::before { content:""; position:absolute; inset:0; pointer-events:none; z-index:1;           /* the blueprint grid, 40 units apart like the drawing */
            background-image:linear-gradient(rgba(140,220,180,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(140,220,180,.08) 1px, transparent 1px);
            background-size:calc(100% * 40 / 1240) calc(100% * 40 / 800);
            -webkit-mask-image:radial-gradient(62% 85% at 30% 50%, #000 25%, transparent 100%);
                    mask-image:radial-gradient(62% 85% at 30% 50%, #000 25%, transparent 100%); }
-  .stage svg { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .stage svg { position:absolute; inset:0; width:100%; height:100%; display:block; z-index:0; }
 
   .ctl { cursor:pointer; outline:none; -webkit-tap-highlight-color:transparent; }
   .ctl .hit { fill:transparent; stroke:transparent; pointer-events:all; }
@@ -184,6 +186,8 @@
   /* a pressed button sinks into its bezel: the cap is clipped by the opening, which shows dark */
   .stage svg .cap { transition:transform .3s var(--ease); will-change:transform; }
   .stage svg .cap.pressed { transform:translate(var(--px), var(--py)); transition:transform .09s ease-out; }
+  .stage svg [data-k] { will-change:transform; }
+  .stage { -webkit-transform:translateZ(0); transform:translateZ(0); }
   .stage svg .hole { fill:#050a08; stroke:var(--accent); stroke-opacity:.35; stroke-width:.6; opacity:0; transition:opacity .3s var(--ease); }
   .stage svg .hole.pressed { opacity:1; transition:opacity .09s ease-out; }
   .stage svg #boot.lit { stroke:none !important; }
