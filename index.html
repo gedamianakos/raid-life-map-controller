@@ -210,11 +210,16 @@
   .row span { color:var(--text); }
 
   @media (max-width:720px) {
-    .stage { aspect-ratio:auto; display:flex; flex-direction:column; }
+    .stage { aspect-ratio:auto; display:flex; flex-direction:column; min-height:900px; }
     .stage svg { position:static; height:auto; aspect-ratio:680 / 800; }          /* the drawing on top, the card below it */
-    .tip { position:static; width:auto; min-width:0; max-width:none; margin:14px; transform:none; display:none; opacity:1; }
+    .leader { display:none !important; }                                           /* no lines on mobile */
+    .tip { position:static; width:auto; min-width:0; max-width:none; margin:14px; transform:none; opacity:1; }
     .tip.show { display:block; transform:none; }
+    .tip:not(.show) { display:block; background:var(--surface); border:1px solid var(--line); }
+    .tip:not(.show) h2 { color:var(--muted); font-size:14px; }
+    .tip:not(.show) .row { display:none; }
     .stage { overflow:visible; }
+    .stage svg [data-part] { stroke:var(--accent) !important; stroke-opacity:0.25; stroke-width:0.6px; }  /* outline the parts so they're not transparent */
   }
 
   /* placed in the live page: the drawing breaks out of the 960px column, the intro stays in it */
@@ -513,6 +518,7 @@ ctls.forEach(c => {
   c.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') show(id); });
   c.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') clear(); });
   c.addEventListener('click', () => current === id && matchMedia('(hover:none)').matches ? clear() : show(id));
+  c.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') show(id); });
   c.addEventListener('click', () => press(id));
   c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(id); } });
   c.addEventListener('focus', () => show(id));
@@ -556,6 +562,12 @@ function press(id) {
 const narrow = matchMedia('(max-width:720px)');
 const fit = () => svg.setAttribute('viewBox', narrow.matches ? '0 0 680 800' : '0 0 1240 800');
 narrow.addEventListener('change', fit); fit();
-</script><script>if (matchMedia("(hover:none)").matches) document.querySelector("#controls h3").textContent = "Tap a control";</script>
+</script><script>
+if (matchMedia("(hover:none)").matches) {
+  document.querySelector("#controls h3").textContent = "Tap a control";
+  const card = document.getElementById("card");
+  if (card) card.innerHTML = '<h2>BUTTONS / LEVER</h2><p style="color:var(--muted); margin:0; font-size:14px;">Tap the controls to see what each one does in Navigation and Roadbook.</p>';
+}
+</script>
 </body>
 </html>
