@@ -210,14 +210,16 @@
   .row span { color:var(--text); }
 
   @media (max-width:720px) {
-    .stage { aspect-ratio:auto; display:flex; flex-direction:column; min-height:900px; }
+    .stage { aspect-ratio:auto; display:flex; flex-direction:column; }
     .stage svg { position:static; height:auto; aspect-ratio:680 / 800; }          /* the drawing on top, the card below it */
     .leader { display:none !important; }                                           /* no lines on mobile */
-    .tip { position:static; width:auto; min-width:0; max-width:none; margin:14px; transform:none; opacity:1; }
-    .tip.show { display:block; transform:none; }
-    .tip:not(.show) { display:block; background:var(--surface); border:1px solid var(--line); }
-    .tip:not(.show) h2 { color:var(--muted); font-size:14px; }
+    .tip { position:static; width:auto; min-width:0; max-width:none; margin:14px; transform:none; opacity:1; padding:clamp(12px,1.6vw,20px) clamp(14px,1.8vw,24px); background:var(--surface); border:1px solid var(--line); border-radius:18px; }
+    .tip.show { transform:none; }
+    .tip:not(.show) { display:block; min-height:60px; }
+    .tip:not(.show) h2 { margin:0 0 8px; color:var(--muted); font-size:14px; letter-spacing:.14em; font-weight:700; }
+    .tip:not(.show) p { margin:0; color:var(--muted); font-size:13px; line-height:1.5; }
     .tip:not(.show) .row { display:none; }
+    .tip.show .row { display:grid; }
     .stage { overflow:visible; }
     .stage svg [data-part] { stroke:var(--accent) !important; stroke-opacity:0.25; stroke-width:0.6px; }  /* outline the parts so they're not transparent */
   }
